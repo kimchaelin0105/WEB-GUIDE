@@ -4,7 +4,7 @@
   if (!canvas || !ctx) return;
 
   const image = new Image();
-  image.src = "./images/mouse_curser.png"; // 별 이미지 경로
+  image.src = "./images/mouse_curser.png";
 
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
