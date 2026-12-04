@@ -4,15 +4,17 @@
   if (!canvas || !ctx) return;
 
   const image = new Image();
-  image.src = "./images/mouse_curser.png";
+  image.src = "./images/mouse_curser.png"; // 별 이미지 경로
+
   const finePointer = matchMedia("(hover: hover) and (pointer: fine)");
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
-
   const pointer = { x: 0, y: 0, active: false };
   const particles = [];
+
   let lastX = 0;
   let lastY = 0;
   let lastEmit = 0;
+  let previousTime = 0;
 
   function resizeCanvas() {
     const ratio = Math.min(devicePixelRatio || 1, 2);
@@ -27,7 +29,11 @@
     pointer.x = event.clientX;
     pointer.y = event.clientY;
     pointer.active = true;
-    document.documentElement.classList.add("star-cursor-active");
+
+    // 별 이미지가 로드된 경우에만 기본 커서를 숨김
+    if (image.complete && image.naturalWidth) {
+      document.documentElement.classList.add("star-cursor-active");
+    }
 
     const distance = Math.hypot(pointer.x - lastX, pointer.y - lastY);
     const now = performance.now();
@@ -56,7 +62,7 @@
     document.documentElement.classList.remove("star-cursor-active");
   }
 
-  function drawStar(x, y, size, alpha) {
+  function drawTrailStar(x, y, size, alpha) {
     ctx.save();
     ctx.translate(x, y);
     ctx.globalAlpha = alpha;
@@ -75,58 +81,59 @@
     ctx.restore();
   }
 
-  let previousTime = 0;
-
   function animate(time) {
     const delta = Math.min((time - previousTime) / 1000 || 0, 0.04);
     previousTime = time;
-
     ctx.clearRect(0, 0, innerWidth, innerHeight);
 
     for (let i = particles.length - 1; i >= 0; i--) {
-      const p = particles[i];
-      p.life -= delta;
-      p.x += p.vx * delta;
-      p.y += p.vy * delta;
+      const particle = particles[i];
+      particle.life -= delta;
+      particle.x += particle.vx * delta;
+      particle.y += particle.vy * delta;
 
-      if (p.life <= 0) {
+      if (particle.life <= 0) {
         particles.splice(i, 1);
       } else {
-        drawStar(p.x, p.y, p.size, p.life / 0.55);
+        drawTrailStar(
+          particle.x,
+          particle.y,
+          particle.size,
+          particle.life / 0.55
+        );
       }
     }
 
-if (pointer.active) {
-  const pulse = reducedMotion.matches
-    ? 0.5
-    : (Math.sin(time / 280) + 1) / 2;
+    if (pointer.active) {
+      const pulse = reducedMotion.matches
+        ? 0.5
+        : (Math.sin(time / 280) + 1) / 2;
+      const radius = 25 + pulse * 9;
 
-  const radius = 25 + pulse * 9;
+      ctx.save();
 
-  ctx.save();
+      const glow = ctx.createRadialGradient(
+        pointer.x, pointer.y, 5,
+        pointer.x, pointer.y, radius
+      );
 
-  const glow = ctx.createRadialGradient(
-    pointer.x, pointer.y, 5,
-    pointer.x, pointer.y, radius
-  );
+      glow.addColorStop(0, `rgba(255, 249, 201, ${0.35 + pulse * 0.2})`);
+      glow.addColorStop(0.45, `rgba(255, 224, 100, ${0.18 + pulse * 0.16})`);
+      glow.addColorStop(1, "rgba(255, 221, 95, 0)");
 
-  glow.addColorStop(0, `rgba(255, 249, 201, ${0.35 + pulse * 0.2})`);
-  glow.addColorStop(0.45, `rgba(255, 224, 100, ${0.18 + pulse * 0.16})`);
-  glow.addColorStop(1, "rgba(255, 221, 95, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(pointer.x, pointer.y, radius, 0, Math.PI * 2);
+      ctx.fill();
 
-  ctx.fillStyle = glow;
-  ctx.beginPath();
-  ctx.arc(pointer.x, pointer.y, radius, 0, Math.PI * 2);
-  ctx.fill();
+      if (image.complete && image.naturalWidth) {
+        ctx.shadowColor = "#fff0a0";
+        ctx.shadowBlur = 12 + pulse * 15;
+        ctx.drawImage(image, pointer.x - 17, pointer.y - 17, 34, 34);
+      }
 
-  if (image.complete && image.naturalWidth) {
-    ctx.shadowColor = "#fff0a0";
-    ctx.shadowBlur = 12 + pulse * 15;
-    ctx.drawImage(image, pointer.x - 17, pointer.y - 17, 34, 34);
-  }
-
-  ctx.restore();
-}
+      ctx.restore();
+    }
 
     requestAnimationFrame(animate);
   }
@@ -136,6 +143,8 @@ if (pointer.active) {
   addEventListener("pointermove", onPointerMove, { passive: true });
   addEventListener("blur", hidePointer);
   document.documentElement.addEventListener("pointerleave", hidePointer);
+
+  image.onerror = () => console.error("별 커서 이미지 경로를 확인하세요:", image.src);
 
   requestAnimationFrame(animate);
 })();
