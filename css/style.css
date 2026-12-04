@@ -1,0 +1,57 @@
+@charset "utf-8";
+
+* {
+  margin: 0;
+  padding: 0;
+}
+
+div img {
+  margin: 0 auto;
+  display: block;
+  width: 100%;
+}
+
+.fixed {
+  position: fixed;
+  right: 40px;
+  bottom: 40px;
+}
+
+
+
+/* 버튼 크기 */
+.top a,
+.back a {
+    display: block;
+    width: 100px;
+    height: 100px;
+    transition: transform 0.3s ease;
+}
+
+
+/* 호버 효과 */
+.top a:hover,
+.back a:hover {
+    transform: translateY(-5px);
+}
+/* 부드러운 스크롤 */
+html {
+    scroll-behavior: smooth;
+}
+
+/* 마우스 움직임 */
+#star-cursor {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 99999;
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  html.star-cursor-active,
+  html.star-cursor-active * {
+    cursor: none !important;
+  }
+}
